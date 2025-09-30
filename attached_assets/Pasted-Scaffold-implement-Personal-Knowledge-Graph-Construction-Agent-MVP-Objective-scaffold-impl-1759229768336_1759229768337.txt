@@ -1,0 +1,174 @@
+Scaffold & implement: “Personal Knowledge Graph Construction Agent” (MVP)
+
+Objective: scaffold, implement, test, and produce a runnable MVP of a Personal Knowledge graph construction agent in Python. The delivered Repl must include source code, a one-command demo, tests, minimal frontend demo, documentation (README), and a working API. Do not ask clarifying questions — implement using the choices below.
+
+Mandatory technology choices (MVP):
+
+Language: Python 3.11+
+
+Web API: FastAPI (uvicorn)
+
+NLP: spaCy (use en_core_web_sm), with a simple fallback rule-based extractor for edge cases
+
+Graph persistence: SQLite with a simple relational schema (nodes, edges) plus optional rdflib compatibility
+
+Vector store: Annoy for nearest neighbor retrieval (in-memory index file)
+
+Task orchestration (lightweight): asyncio + background tasks
+
+Frontend demo: Streamlit (single-page demo) or a minimal static HTML + JS (choose Streamlit if environment permits)
+
+Testing: pytest
+
+Packaging & run: requirements.txt, run_demo.sh, .replit to run demo with uvicorn or streamlit run
+
+Repo layout: src/, data/, notebooks/, tests/, docs/, examples/
+
+Deliverables (exact files and behavior):
+
+Project skeleton with commits (initial commit).
+
+requirements.txt including explicit versions for reproducibility.
+
+README.md with:
+
+quickstart (3 commands) to run the demo locally,
+
+architecture diagram ASCII/markdown,
+
+acceptance checklist.
+
+src/ with the following modules and implemented functions:
+
+src/main.py — FastAPI app with endpoints:
+
+POST /ingest — accept URL or raw text; returns ingestion job id and summary
+
+GET /status/{job_id} — job status
+
+GET /entity/{id} — return node metadata + evidence + provenance
+
+GET /search — query param q returns hybrid retrieval (lexical + vector)
+
+src/ingest/crawler.py — fetch(url) with polite headers, robots check, retry/backoff
+
+src/extract/html_extractor.py — extract_main_text(html) (strip scripts, return title + body)
+
+src/extract/pdf_extractor.py — extract_text_from_pdf(path) (use pdfminer or fallback)
+
+src/nlp/ner.py — predict_entities(text) (spaCy wrapper returning spans, labels, confidence)
+
+src/nlp/re.py — predict_relations(entities, text) (simple rule-based + placeholder for ML)
+
+src/linking/candidate_gen.py — generate_candidates(mention_text) (string matching + embeddings via Annoy)
+
+src/graph/upsert.py — upsert_node(node_dict), upsert_edge(edge_dict), get_entity(id), query_graph(...)
+
+src/vector/store.py — create & query Annoy index for text embeddings (use spaCy vectors or simple TF-IDF -> vector)
+
+src/api/app.py — import FastAPI, include routes from main.py and serve OpenAPI
+
+src/utils/logging.py — structured logging helper
+
+src/jobs/worker.py — minimal async worker that runs ingest -> extract -> ner -> rel -> link -> upsert -> indexing pipeline
+
+examples/run_demo.sh — one command to:
+
+install requirements,
+
+download spaCy model,
+
+run demo ingestion on provided sample text files in data/sample/,
+
+start API and Streamlit demo (or start API and provide instructions).
+The script must exit with code 0 when demo is reachable.
+
+notebooks/demo.ipynb — short notebook that demonstrates ingestion of a sample doc, shows stored nodes/edges, and runs a sample hybrid query.
+
+tests/:
+
+tests/test_ingest.py — unit test for fetch.
+
+tests/test_ner.py — unit test for predict_entities.
+
+tests/test_graph.py — test for upsert + query roundtrip.
+
+A pytest.ini or equivalent to run tests.
+
+docs/ minimal: API usage, sample queries, model notes, license and data usage.
+
+.replit and replit.nix or equivalent to make the Repl start the demo (run ./examples/run_demo.sh on start).
+
+Dockerfile (optional): multi-stage with a build and run stage. If created, ensure it builds locally.
+
+Functional acceptance criteria (automated checks where possible):
+
+pip install -r requirements.txt completes.
+
+python -m spacy download en_core_web_sm completes.
+
+./examples/run_demo.sh ingests data/sample/sample1.txt and returns at least one node and one edge in the DB.
+
+uvicorn src.api.app:app --reload starts and OpenAPI is reachable at /docs.
+
+pytest passes all tests.
+
+streamlit run src/ui/demo.py (if Streamlit chosen) starts a UI that shows at least: ingestion control, graph view (simple list), and search box.
+
+Implementation constraints and policies:
+
+Keep code modular, well-documented, and type-annotated (PEP 484).
+
+Pin dependency versions in requirements.txt (no *).
+
+Add minimal error handling and defensive checks; prioritize a working end-to-end pipeline over perfect model performance.
+
+Do not call external paid APIs. All models and libraries must be open-source or built from local components.
+
+Use small sample data only (include data/sample/sample1.txt and sample2.txt).
+
+Provide README.md quickstart that demonstrates how to run on Replit and how to push to GitHub (commands included).
+
+Non-functional expectations:
+
+Reasonable latency for sample sizes (single document ingestion should complete within ~30 seconds on Replit constraints).
+
+Minimal logs visible in Replit console showing pipeline steps.
+
+Clear, professional README and an acceptance checklist at the top.
+
+Repository commit & tagging:
+
+Commit each major phase with clear messages (skeleton, ingest, extractor, nlp, linking, graph, api, ui, tests, demo).
+
+Create a release tag v0.1.0 at the final commit.
+
+Priority work order (implement in this session, in sequence):
+
+Create repo skeleton and requirements.txt.
+
+Implement src/ingest/crawler.py and sample data/sample.
+
+Implement extraction modules.
+
+Implement src/nlp/ner.py and src/nlp/re.py (spaCy-based).
+
+Implement src/graph/upsert.py using SQLite.
+
+Implement src/vector/store.py with Annoy and embedding method.
+
+Implement pipeline worker and POST /ingest + GET /entity/{id} endpoints.
+
+Implement examples/run_demo.sh, tests, README and start scripts.
+
+Implement Streamlit demo UI.
+
+Run tests and produce final commit + tag.
+
+Notes for the agent doing the work:
+
+When choosing defaults for anything not specified, choose the least operationally heavy option that demonstrates the capability.
+
+Make sure the README.md contains an exact copy-paste set of commands for running the demo and running tests.
+
+Ensure all environment and setup commands are idempotent.
